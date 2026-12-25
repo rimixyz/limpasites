@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="64" y1="6" x2="64" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E232D"/>
+      <stop offset="52%" stop-color="#11141A"/>
+      <stop offset="100%" stop-color="#0A0C10"/>
+    </linearGradient>
+    <radialGradient id="topGlow" cx="50%" cy="6%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="48%" stop-color="#C8D6EE" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="64" y1="6" x2="64" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="32%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="glyph" x1="36" y1="28" x2="92" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#D4DCE8"/>
+    </linearGradient>
+    <linearGradient id="glassLayer" x1="28" y1="54" x2="100" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.26"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle base -->
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#bg)"/>
+  <!-- Top specular highlight -->
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#topGlow)"/>
+  <!-- Hairline rim -->
+  <rect x="6.75" y="6.75" width="114.5" height="114.5" rx="27.25" stroke="url(#rim)" stroke-width="1.5"/>
+
+  <!-- Back stack layer (subtle glass) -->
+  <path d="M64 74L28 57.5C26.4 56.75 26.4 54.45 28 53.7L38.2 49L64 60.8L89.8 49L100 53.7C101.6 54.45 101.6 56.75 100 57.5L64 74Z" fill="url(#glassLayer)"/>
+  <!-- Bottom stack layer -->
+  <path d="M64 93L28 76.5C26.4 75.75 26.4 73.45 28 72.7L38.2 68L64 79.8L89.8 68L100 72.7C101.6 73.45 101.6 75.75 100 76.5L64 93Z" fill="url(#glassLayer)" opacity="0.65"/>
+
+  <!-- Crisp top shield/diamond layer -->
+  <path d="M64 26L100 42.5C101.6 43.25 101.6 45.55 100 46.3L64 62.8L28 46.3C26.4 45.55 26.4 43.25 28 42.5L64 26Z" fill="url(#glyph)"/>
+
+  <!-- Clean spark -->
+  <path d="M90 22C90.6 28.5 92.5 30.4 99 31C92.5 31.6 90.6 33.5 90 40C89.4 33.5 87.5 31.6 81 31C87.5 30.4 89.4 28.5 90 22Z" fill="#FFFFFF"/>
+</svg>

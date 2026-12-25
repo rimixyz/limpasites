@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "LimpaSites",
+  "short_name": "LimpaSites",
+  "version": "1.0.0",
+  "author": "rimi",
+  "minimum_chrome_version": "102",
+  "description": "Limpeza total (10 camadas), auto-limpeza ao fechar aba, reset de permissões, downloads e editor/JSON de cookies por site.",
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "32": "assets/icons/icon32.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "LimpaSites — Limpar dados do site",
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "32": "assets/icons/icon32.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "permissions": [
+    "browsingData",
+    "cookies",
+    "activeTab",
+    "tabs",
+    "scripting",
+    "history",
+    "downloads",
+    "contentSettings",
+    "alarms",
+    "storage",
+    "notifications",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "commands": {
+    "quick-clean-site": {
+      "suggested_key": {
+        "default": "Alt+Shift+L",
+        "mac": "Alt+Shift+L"
+      },
+      "description": "Limpar dados do site atual (preset ativo)"
+    }
+  }
+}

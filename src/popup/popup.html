@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LimpaSites</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <!-- HEADER FIXO -->
+    <header class="header">
+      <div class="brand">
+        <img class="brand-icon" src="../../assets/icons/icon32.png" alt="" width="20" height="20">
+        <span class="brand-name">LimpaSites</span>
+        <span class="brand-version">1.0</span>
+      </div>
+
+      <div class="segmented" role="tablist" aria-label="Modo de uso" id="mode-switch">
+        <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-mode="simples" id="tab-mode-simples">
+          Simples
+        </button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-mode="avancado" id="tab-mode-avancado">
+          Avançado
+        </button>
+      </div>
+    </header>
+
+    <!-- CARD DO SITE ATUAL -->
+    <section class="site-card" aria-label="Site ativo">
+      <div class="site-favicon-wrap" id="site-favicon-wrap">
+        <img id="site-favicon" class="site-favicon hidden" alt="" width="20" height="20">
+        <svg id="site-favicon-fallback" class="site-favicon-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M3 12h18"></path>
+          <path d="M12 3a14 14 0 0 1 0 18"></path>
+          <path d="M12 3a14 14 0 0 0 0 18"></path>
+        </svg>
+      </div>
+
+      <div class="site-meta">
+        <div class="site-host-row">
+          <h1 class="site-host" id="site-host">Carregando...</h1>
+          <span class="protocol-tag" id="site-protocol">—</span>
+        </div>
+        <div class="site-sub" id="site-sub">Verificando dados do site…</div>
+      </div>
+
+      <button type="button" class="icon-btn shield-btn" id="btn-toggle-shield" title="Proteger site contra limpeza" aria-label="Proteger site contra limpeza" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"></path>
+          <path class="shield-check" d="M9.2 12.2l1.9 1.9 3.8-3.8"></path>
+        </svg>
+      </button>
+    </section>
+
+    <!-- FAIXA DE SITE PROTEGIDO -->
+    <div class="protected-banner hidden" id="protected-banner" role="status">
+      <div class="protected-banner-text">
+        <span class="dot dot-green"></span>
+        <span>Site protegido contra limpeza acidental</span>
+      </div>
+      <button type="button" class="link-btn" id="btn-unprotect-inline">Desproteger</button>
+    </div>
+
+    <!-- ÁREA PRINCIPAL COM SCROLL LEVE -->
+    <main class="main" id="main-scroll">
+      <!-- ESTADO: PÁGINA INTERNA / NÃO SUPORTADA -->
+      <section class="panel-view hidden" id="view-unsupported">
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <circle cx="12" cy="16" r="0.6" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <h2 class="empty-title">Página não suportada</h2>
+          <p class="empty-desc" id="unsupported-desc">
+            Páginas internas do navegador (como <code>chrome://</code> ou <code>about:</code>) não armazenam dados de site.
+          </p>
+        </div>
+      </section>
+
+      <!-- MODO SIMPLES -->
+      <section class="panel-view" id="view-simple">
+        <div class="section-label">Preset de limpeza</div>
+        <div class="preset-group" role="radiogroup" aria-label="Preset de limpeza" id="preset-group">
+          <button type="button" class="pill-btn active" role="radio" aria-checked="true" data-preset="all">Tudo</button>
+          <button type="button" class="pill-btn" role="radio" aria-checked="false" data-preset="cookies">Só Cookies</button>
+          <button type="button" class="pill-btn" role="radio" aria-checked="false" data-preset="sessionCache">Sessão &amp; Cache</button>
+        </div>
+
+        <div class="summary-surface">
+          <p class="summary-desc" id="simple-preset-desc">
+            Apaga todas as 10 camadas (dados locais, histórico, downloads e permissões).
+          </p>
+          <div class="summary-metrics" id="simple-summary-metrics">
+            <span class="metric-chip" id="simple-total-chip">Calculando itens…</span>
+            <span class="metric-chip muted" id="simple-scope-chip">escopo local</span>
+          </div>
+        </div>
+
+        <div class="list-surface">
+          <label class="toggle-row" id="simple-subdomains-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Incluir subdomínios</span>
+              <span class="toggle-sub" id="simple-subdomains-hint">Aplica para *.site.com</span>
+            </div>
+            <input type="checkbox" class="switch-input" id="chk-simple-subdomains">
+            <span class="switch-track" aria-hidden="true"></span>
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Recarregar aba sem cache</span>
+              <span class="toggle-sub">Bypass de cache após limpar</span>
+            </div>
+            <input type="checkbox" class="switch-input" id="chk-simple-reload">
+            <span class="switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div class="action-wrap">
+          <button type="button" class="btn btn-danger-glass btn-block" id="btn-simple-clean">
+            <span id="btn-simple-clean-label">Limpar tudo deste site</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- MODO AVANÇADO -->
+      <section class="panel-view hidden" id="view-advanced">
+        <nav class="subtabs" aria-label="Seções avançadas" id="advanced-subtabs">
+          <button type="button" class="subtab-btn active" data-subtab="categories" id="subtab-categories">Categorias</button>
+          <button type="button" class="subtab-btn" data-subtab="inspector" id="subtab-inspector">Inspecionar</button>
+          <button type="button" class="subtab-btn" data-subtab="options" id="subtab-options">Opções</button>
+        </nav>
+
+        <!-- SUB-ABA: CATEGORIAS -->
+        <div class="subtab-panel" id="panel-categories">
+          <div class="panel-toolbar">
+            <span class="section-label">Camadas (10)</span>
+            <div class="toolbar-links">
+              <button type="button" class="link-btn" id="btn-select-all-cats">Tudo</button>
+              <span class="sep">·</span>
+              <button type="button" class="link-btn" id="btn-select-none-cats">Nada</button>
+            </div>
+          </div>
+
+          <div class="list-surface categories-list" id="categories-list">
+            <!-- Renderizado dinamicamente -->
+          </div>
+
+          <div class="sticky-action-bar">
+            <button type="button" class="btn btn-danger-glass btn-block" id="btn-advanced-clean">
+              <span id="btn-advanced-clean-label">Limpar selecionados (10)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-ABA: INSPECIONAR -->
+        <div class="subtab-panel hidden" id="panel-inspector">
+          <div class="inspector-filters" role="tablist" aria-label="Tipo de dado" id="inspector-kind-tabs">
+            <button type="button" class="pill-btn sm active" data-kind="cookies">Cookies</button>
+            <button type="button" class="pill-btn sm" data-kind="localStorage">Local</button>
+            <button type="button" class="pill-btn sm" data-kind="sessionStorage">Session</button>
+            <button type="button" class="pill-btn sm" data-kind="storagePlus">Storage+</button>
+          </div>
+
+          <div class="inspector-toolbar">
+            <div class="search-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+              </svg>
+              <input type="search" id="inspector-search" class="search-input" placeholder="Filtrar por nome, domínio ou valor…" autocomplete="off" spellcheck="false">
+            </div>
+
+            <button type="button" class="icon-btn" id="btn-inspector-refresh" title="Atualizar lista" aria-label="Atualizar lista">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                <polyline points="21 3 21 9 15 9"></polyline>
+              </svg>
+            </button>
+
+            <button type="button" class="btn btn-subtle-danger btn-xs" id="btn-inspector-delete-filtered" title="Apagar todos os itens filtrados">
+              Apagar
+            </button>
+          </div>
+
+          <div class="json-toolbar" id="cookies-json-bar">
+            <button type="button" class="btn btn-glass btn-xs" id="btn-cookies-export">Exportar JSON</button>
+            <button type="button" class="btn btn-glass btn-xs" id="btn-cookies-copy-json">Copiar JSON</button>
+            <button type="button" class="btn btn-glass btn-xs" id="btn-cookies-toggle-import">Importar JSON</button>
+          </div>
+
+          <div class="import-panel hidden" id="cookies-import-panel">
+            <textarea id="cookies-import-text" class="import-textarea" rows="4" placeholder='[{"name":"sid","value":"...","domain":".site.com"}]' spellcheck="false"></textarea>
+            <div class="import-actions">
+              <label class="link-btn file-pick-label">
+                Escolher .json
+                <input type="file" id="cookies-import-file" accept="application/json,.json" class="hidden">
+              </label>
+              <div class="import-btns">
+                <button type="button" class="link-btn" id="btn-cookies-import-cancel">Cancelar</button>
+                <button type="button" class="btn btn-primary-glass btn-xs" id="btn-cookies-import-apply">Importar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="inspector-meta-bar">
+            <span id="inspector-count-label">—</span>
+            <span id="inspector-status-msg" class="inspector-status"></span>
+          </div>
+
+          <div class="inspector-list" id="inspector-list">
+            <!-- Renderizado sob demanda e paginado -->
+          </div>
+
+          <button type="button" class="btn btn-glass btn-block btn-sm hidden" id="btn-inspector-more">
+            Mostrar mais
+          </button>
+        </div>
+
+        <!-- SUB-ABA: OPÇÕES -->
+        <div class="subtab-panel hidden" id="panel-options">
+          <div class="list-surface">
+            <label class="toggle-row" id="opt-subdomains-row">
+              <div class="toggle-info">
+                <span class="toggle-title">Incluir subdomínios</span>
+                <span class="toggle-sub">Limpa também *.domínio-base</span>
+              </div>
+              <input type="checkbox" class="switch-input" id="opt-include-subdomains">
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+
+            <label class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-title">Todas as abas do site</span>
+                <span class="toggle-sub">Limpa SessionStorage em abas irmãs</span>
+              </div>
+              <input type="checkbox" class="switch-input" id="opt-all-tabs">
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+
+            <label class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-title">Recarregar sem cache</span>
+                <span class="toggle-sub">Recarrega a aba ativa em 2s</span>
+              </div>
+              <input type="checkbox" class="switch-input" id="opt-auto-reload">
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+
+            <label class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-title">Confirmar antes de limpar</span>
+                <span class="toggle-sub">Evita limpeza acidental no popup</span>
+              </div>
+              <input type="checkbox" class="switch-input" id="opt-confirm">
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+
+            <label class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-title">Notificação nativa</span>
+                <span class="toggle-sub">Exibe resumo via sistema operacional</span>
+              </div>
+              <input type="checkbox" class="switch-input" id="opt-notification">
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+
+            <label class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-title">Badge no ícone</span>
+                <span class="toggle-sub">Mostra contagem removida por 3s</span>
+              </div>
+              <input type="checkbox" class="switch-input" id="opt-badge">
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <div class="options-section">
+            <div class="panel-toolbar">
+              <span class="section-label">Auto-limpeza ao fechar aba</span>
+            </div>
+
+            <div class="preset-group" role="radiogroup" aria-label="Modo de auto-limpeza" id="autoclean-mode-group">
+              <button type="button" class="pill-btn sm active" data-ac-mode="off">Off</button>
+              <button type="button" class="pill-btn sm" data-ac-mode="list">Lista</button>
+              <button type="button" class="pill-btn sm" data-ac-mode="all">Todos</button>
+            </div>
+
+            <div class="autoclean-config hidden" id="autoclean-config">
+              <div class="config-grid">
+                <label class="select-field">
+                  <span>Atraso</span>
+                  <select id="opt-autoclean-delay" class="glass-select">
+                    <option value="0">0s (imediato)</option>
+                    <option value="15">15s</option>
+                    <option value="30">30s</option>
+                    <option value="60">60s</option>
+                  </select>
+                </label>
+                <label class="select-field">
+                  <span>Preset</span>
+                  <select id="opt-autoclean-preset" class="glass-select">
+                    <option value="cookies">Só Cookies</option>
+                    <option value="sessionCache">Sessão &amp; Cache</option>
+                    <option value="all">Tudo (10 camadas)</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="autoclean-list-wrap" id="autoclean-list-wrap">
+              <button type="button" class="btn btn-glass btn-block btn-sm" id="btn-autoclean-toggle-current">
+                + Auto-limpar site atual
+              </button>
+              <div class="list-surface" id="autoclean-domains-list">
+                <!-- Renderizado dinamicamente -->
+              </div>
+            </div>
+          </div>
+
+          <div class="whitelist-section">
+            <div class="panel-toolbar">
+              <span class="section-label">Sites protegidos</span>
+              <span class="count-pill" id="whitelist-count">0</span>
+            </div>
+            <div class="list-surface" id="whitelist-list">
+              <!-- Renderizado dinamicamente -->
+            </div>
+          </div>
+
+          <div class="options-section">
+            <div class="panel-toolbar">
+              <span class="section-label">Manutenção</span>
+              <span id="maintenance-status" class="inspector-status"></span>
+            </div>
+            <button type="button" class="btn btn-glass btn-block btn-sm" id="btn-clear-perm-overrides">
+              Restaurar overrides de permissões
+            </button>
+          </div>
+
+          <div class="shortcut-tip">
+            <span>Atalho rápido global</span>
+            <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONFIRMAÇÃO INLINE -->
+      <section class="panel-view hidden" id="view-confirm" role="alertdialog" aria-labelledby="confirm-title">
+        <div class="confirm-surface">
+          <div class="confirm-header">
+            <span class="confirm-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 9v4"></path>
+                <path d="M12 17h.01"></path>
+                <path d="M10.3 3.9L2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path>
+              </svg>
+            </span>
+            <h2 class="confirm-title" id="confirm-title">Confirmar limpeza</h2>
+          </div>
+
+          <p class="confirm-desc" id="confirm-desc">
+            Os dados selecionados serão removidos permanentemente deste site.
+          </p>
+
+          <div class="confirm-chips" id="confirm-chips"></div>
+
+          <div class="confirm-actions">
+            <button type="button" class="btn btn-glass" id="btn-confirm-cancel">Cancelar</button>
+            <button type="button" class="btn btn-danger-glass" id="btn-confirm-proceed">Sim, limpar agora</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RELATÓRIO PÓS-LIMPEZA -->
+      <section class="panel-view hidden" id="view-results">
+        <div class="results-header">
+          <div class="results-title-wrap">
+            <span class="status-badge" id="results-status-badge">Concluído</span>
+            <span class="timing-badge" id="results-timing">— ms</span>
+          </div>
+          <span class="results-total" id="results-total">0 item(ns)</span>
+        </div>
+
+        <ul class="list-surface results-list" id="results-list">
+          <!-- Renderizado dinamicamente -->
+        </ul>
+
+        <div class="reload-bar hidden" id="reload-bar">
+          <span class="reload-text" id="reload-countdown-text">Recarregando em 2s…</span>
+          <div class="reload-actions">
+            <button type="button" class="link-btn" id="btn-reload-cancel">Cancelar</button>
+            <button type="button" class="btn btn-glass btn-xs" id="btn-reload-now">Agora</button>
+          </div>
+        </div>
+
+        <div class="results-footer-actions" id="results-manual-actions">
+          <button type="button" class="btn btn-glass" id="btn-results-back">Voltar</button>
+          <button type="button" class="btn btn-primary-glass" id="btn-results-reload">Recarregar aba</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER FIXO -->
+    <footer class="footer">
+      <span>Isolado por site · MV3</span>
+      <span class="footer-kbd">Alt+Shift+L</span>
+    </footer>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
